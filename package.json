@@ -43,7 +43,7 @@
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.5.0",
     "@playwright/test": "^1.65.0",
-    "@types/node": "^25.9.3",
+    "@types/node": "^26.6.11",
     "allure-commandline": "^2.36.0",
     "allure-playwright": "^3.2.2",
     "cross-env": "^10.1.0",
