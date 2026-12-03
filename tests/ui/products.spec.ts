@@ -16,3 +16,16 @@ test('search shows only matching products', { tag: '@smoke' }, async ({ homePage
   );
   await expect(homePage.productByName(query)).toBeVisible();
 });
+
+test('search sorts by name asc/desc', { tag: '@smoke' }, async ({ homePage }) => {
+  await homePage.open();
+  await homePage.search('Pliers');
+  const names = await homePage.productNames.allTextContents();
+  const asc = names.map((n) => n.trim()).sort((a, b) => a.localeCompare(b));
+
+  await homePage.sortSelect.selectOption('name,asc');
+  await expect(homePage.productNames).toHaveText(asc);
+
+  await homePage.sortSelect.selectOption('name,desc');
+  await expect(homePage.productNames).toHaveText([...asc].reverse());
+});
