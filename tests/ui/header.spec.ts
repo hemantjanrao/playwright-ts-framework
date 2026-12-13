@@ -5,4 +5,3 @@ test('guest reaches Contact via header', { tag: '@smoke' }, async ({ homePage, p
   await homePage.header.openContact();
   await expect(page).toHaveURL(/\/contact$/);
 });
-
