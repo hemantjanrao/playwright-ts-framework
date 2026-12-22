@@ -145,8 +145,8 @@ flowchart TB
     end
 
     subgraph NIGHTLY["02:00 UTC / manual — playwright-nightly.yml"]
-        MX["build shard matrix<br/>api 1/1 · 6 browser projects × N shards"]
-        M["@regression per shard<br/>environment: dev / qa / staging"]
+        MX["build shard matrix<br/>api 1/1 · 3 browser projects × N shards"]
+        M["@regression per shard<br/>UI shards start Toolshop (Docker)"]
         MERGE["merge blob reports → HTML"]
         PUB["publish-pages<br/>if ENABLE_GITHUB_PAGES=true"]
         MX --> M --> MERGE --> PUB

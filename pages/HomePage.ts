@@ -3,9 +3,12 @@ import { BasePage } from './BasePage';
 import { ROUTES } from '@utils/constants';
 
 type SortOption =
-  | 'name,asc' | 'name,desc'
-  | 'price,asc' | 'price,desc'
-  | 'co2_rating,asc' | 'co2_rating,desc';
+  | 'name,asc'
+  | 'name,desc'
+  | 'price,asc'
+  | 'price,desc'
+  | 'co2_rating,asc'
+  | 'co2_rating,desc';
 
 /** Toolshop product overview (`/`): search and the product grid. */
 export class HomePage extends BasePage {
@@ -60,6 +63,4 @@ export class HomePage extends BasePage {
   async openProduct(name: string): Promise<void> {
     await this.productByName(name).click();
   }
-
-
 }

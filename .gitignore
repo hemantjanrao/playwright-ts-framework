@@ -16,3 +16,6 @@ allure-results/
 
 # Personal notes, kept local
 docs/
+
+# Separate local repo, not part of this one
+workbench-site/

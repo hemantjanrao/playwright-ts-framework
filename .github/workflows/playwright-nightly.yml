@@ -44,7 +44,8 @@ jobs:
           SHARD_TOTAL: ${{ github.event.inputs.shard_total || '2' }}
         run: |
           INCLUDE='[{"project":"api","shardIndex":1,"shardTotal":1}'
-          for project in chromium firefox webkit chromium-guest firefox-guest webkit-guest; do
+          # Add the *-guest projects back once they have @regression specs; a project with none fails the run.
+          for project in chromium firefox webkit; do
             for ((shard=1; shard<=SHARD_TOTAL; shard++)); do
               INCLUDE+=",{\"project\":\"$project\",\"shardIndex\":$shard,\"shardTotal\":$SHARD_TOTAL}"
             done
@@ -67,9 +68,11 @@ jobs:
       - uses: ./.github/actions/setup-node-playwright
         with:
           browsers: all
+      - uses: ./.github/actions/start-toolshop
+        if: matrix.project != 'api'
       - uses: ./.github/actions/configure-test-env
         env:
-          BASE_URL: ${{ secrets.BASE_URL }}
+          BASE_URL: http://localhost:4200
           API_BASE_URL: ${{ secrets.API_BASE_URL }}
           E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
@@ -79,6 +82,9 @@ jobs:
           --project=${{ matrix.project }}
           --grep @regression
           --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+      - name: Toolshop logs
+        if: failure() && matrix.project != 'api'
+        run: docker compose -f docker/toolshop/docker-compose.yml logs --tail=100
       - uses: ./.github/actions/upload-playwright-artifacts
         if: failure()
         with:
