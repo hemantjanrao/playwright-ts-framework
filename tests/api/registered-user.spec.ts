@@ -40,3 +40,21 @@ test('login returns a token once the new user is ready', async ({ apiClient, reg
     expect(access_token).not.toBe('');
   }).toPass({ intervals: [250, 500, 1_000], timeout: 10_000 });
 });
+
+// YOUR TURN: toPass practice. The steps are in the Tasks list on the teacher page.
+test('login response is a bearer token that expires', async ({ apiClient, registeredUser }) => {
+  // TODO: write the toPass block here
+
+  await expect(async () => {
+    const {access_token, expires_in, token_type} = await apiClient.postValidated(
+      '/users/login',
+      { email: registeredUser.email, password: registeredUser.password },
+      z.object({ access_token: z.string(), expires_in: z.number(), token_type: z.string() }),
+      200,
+    );
+    expect(access_token).not.toBe('');
+    expect(expires_in).toBeGreaterThan(0);
+    expect(token_type).toBe('bearer');
+    return { access_token, expires_in, token_type };
+  }).toPass({ intervals: [250, 500, 1_000], timeout: 10_000 });
+});
