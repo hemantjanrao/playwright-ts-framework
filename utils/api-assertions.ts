@@ -1,4 +1,4 @@
-import type { ApiFailure, ApiResult } from '@models/api.types';
+import type { ApiFailure, ApiResult, ApiSuccess } from '@models/api.types';
 import { expect } from '@playwright/test';
 
 /**
@@ -21,4 +21,12 @@ import { expect } from '@playwright/test';
  */
 export function expectApiFailure<T>(result: ApiResult<T>): asserts result is ApiFailure {
   expect(result.ok).toBe(false);
+}
+
+/**
+ * Narrows `ApiResult<T>` to `ApiSuccess<T>`.
+ * Fails the test when `result.ok` is false, so `result.data` is safe to read afterwards.
+ */
+export function expectApiSuccess<T>(result: ApiResult<T>): asserts result is ApiSuccess<T> {
+  expect(result.ok).toBe(true);
 }
