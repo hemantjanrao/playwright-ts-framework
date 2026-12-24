@@ -21,15 +21,36 @@ test(
   },
 );
 
-test('search sorts by name asc/desc', { tag: '@smoke' }, async ({ homePage }) => {
-  await homePage.open();
-  await homePage.search('Pliers');
+test('search sorts by name asc/desc', { tag: '@smoke' }, async ({ homePage, page }) => {
+  test.step('Open homepage', async () => {
+    await homePage.open();
+    await homePage.search('Pliers');
+  });
+
   const names = await homePage.productNames.allTextContents();
   const asc = names.map((n) => n.trim()).sort((a, b) => a.localeCompare(b));
 
-  await homePage.sortSelect.selectOption('name,asc');
-  await expect(homePage.productNames).toHaveText(asc);
+  // The shop sends the sort as an HTTP QUERY with a JSON body, so match on the body, not the URL.
+  const sortResponse = (sort: string) =>
+    page.waitForResponse(
+      (res) =>
+        res.request().method() === 'QUERY' &&
+        res.ok() &&
+        res.request().postDataJSON().sort === sort,
+    );
 
-  await homePage.sortSelect.selectOption('name,desc');
-  await expect(homePage.productNames).toHaveText([...asc].reverse());
+  // Start listening before the click, or a fast response can arrive before we are waiting.
+  await test.step('ascending', async () => {
+    const ascDone = sortResponse('name,asc');
+    await homePage.sortSelect.selectOption('name,asc');
+    await ascDone;
+    await expect(homePage.productNames).toHaveText(asc);
+  });
+
+  await test.step('descending', async () => {
+    const descDone = sortResponse('name,desc');
+    await homePage.sortSelect.selectOption('name,desc');
+    await descDone;
+    await expect(homePage.productNames).toHaveText([...asc].reverse());
+  });
 });

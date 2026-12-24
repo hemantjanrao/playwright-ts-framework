@@ -20,7 +20,7 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
  * | Method | When |
  * |--------|------|
  * | `getValidated` / `postValidated` / `putValidated` | Happy path — status + Zod contract |
- * | `getResult` | Negative / exploratory — returns `ApiResult` (no throw on 4xx/5xx) |
+ * | `getResult` / `postResult` | Negative / exploratory — returns `ApiResult` (no throw on 4xx/5xx) |
  * | `getRaw` | Escape hatch for custom header/status assertions |
  * | `delete` | Status-only DELETE (throws on mismatch) |
  *
@@ -115,6 +115,17 @@ export class ApiClient {
     const url = this.buildUrl(path);
     const response = await this.request.get(url, { headers: this.options.extraHeaders });
     await this.logResponse('GET', url, response);
+    return this.toApiResult<T>(response);
+  }
+
+  /**
+   * POST that never throws on HTTP error status — the twin of {@link getResult}.
+   * Use it when a test must read a failing status, or retry inside `expect.poll`.
+   */
+  async postResult<T = unknown>(path: string, body: unknown): Promise<ApiResult<T>> {
+    const url = this.buildUrl(path);
+    const response = await this.dispatch('POST', url, body);
+    await this.logResponse('POST', url, response);
     return this.toApiResult<T>(response);
   }
 
